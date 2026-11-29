@@ -64,7 +64,7 @@ def https_ready(port: str, token: str, log_path: Path) -> bool:
 
 
 def http_command(port: str, token: str) -> list:
-    return ["node", str(SERVER_JS), "-p", port, "-i", token]
+    return ["node", str(SERVER_JS), "-p", port, "-i", token, "--theme", "rfb"]
 
 
 def start_test_app(

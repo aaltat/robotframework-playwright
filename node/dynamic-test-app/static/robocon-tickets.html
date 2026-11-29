@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>RoboCon 2027 Tickets</title>
+    <style>
+        body { font-family: sans-serif; }
+        h1::before { content: 'Live demo' !important; }
+        .subtitle { color: var(--dim, #555); margin-top: -0.4em; }
+        .demo-note { font-size: 12px; color: var(--faint, #777); }
+        #tickets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 28px 0; max-width: 1100px; }
+        .ticket {
+            border: 1px solid var(--line-strong, #aaa);
+            border-radius: 8px;
+            padding: 20px 22px;
+            background: var(--panel, #fff);
+        }
+        .ticket h2 { font-size: 22px; margin: 0 0 4px; }
+        .ticket .date { color: var(--dim, #555); }
+        .ticket .price { font-size: 34px; font-family: var(--font-display, monospace); margin: 14px 0 4px; }
+        .ticket .seats { color: var(--green, green); font-weight: 600; }
+        .ticket.sold-out { opacity: 0.55; border-style: dashed; }
+        .ticket.sold-out .seats { color: var(--red, #c00); font-size: 20px; letter-spacing: 0.08em; }
+        .ticket button { margin: 16px 0 0; width: 100%; padding: 10px; font-size: 15px; }
+        #order-status { max-width: 1100px; padding: 16px 22px; border-radius: 8px; font-size: 20px; }
+        #order-status[data-state="idle"] { visibility: hidden; }
+        #order-status[data-state="pending"] { border: 1px solid var(--line-strong, #aaa); }
+        #order-status[data-state="success"] { border: 2px solid var(--green, green); color: var(--green, green); }
+        #order-status[data-state="error"] {
+            border: 2px solid var(--red, #c00);
+            color: var(--red, #c00);
+            background: var(--red-soft, #fee);
+        }
+    </style>
+</head>
+<body>
+<h1 id="event-name">RoboCon 2027</h1>
+<p class="subtitle">Get your tickets &mdash; Robot Framework community conference, early 2027</p>
+<p class="demo-note">Demo shop for the Browser library live stream. Prices and seats are made up.</p>
+
+<div id="tickets" data-state="loading">Loading tickets&hellip;</div>
+<div id="order-status" data-state="idle" role="status">&nbsp;</div>
+
+<script>
+    const ticketsBox = document.getElementById('tickets');
+    const orderStatus = document.getElementById('order-status');
+
+    function showStatus(state, text) {
+        orderStatus.dataset.state = state;
+        orderStatus.textContent = text;
+    }
+
+    function ticketCard(id, ticket) {
+        const soldOut = ticket.seatsLeft <= 0;
+        const card = document.createElement('section');
+        card.className = soldOut ? 'ticket sold-out' : 'ticket';
+        card.id = `ticket-${id}`;
+        card.innerHTML = `
+            <h2>${ticket.name}</h2>
+            <div class="date">${ticket.date}</div>
+            <div class="price">${ticket.price} &euro;</div>
+            <div class="seats">${soldOut ? 'SOLD OUT' : `${ticket.seatsLeft} seats left`}</div>
+            <button type="submit" id="buy-${id}" ${soldOut ? 'disabled' : ''}>${soldOut ? 'Sold out' : 'Buy ticket'}</button>`;
+        card.querySelector('button').addEventListener('click', () => buy(id));
+        return card;
+    }
+
+    async function loadTickets() {
+        try {
+            const response = await fetch('/api/tickets');
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            document.getElementById('event-name').textContent = data.event;
+            ticketsBox.replaceChildren(...Object.entries(data.tickets).map(([id, t]) => ticketCard(id, t)));
+            ticketsBox.dataset.state = 'loaded';
+        } catch (error) {
+            ticketsBox.textContent = 'The ticket shop is unavailable right now.';
+            ticketsBox.dataset.state = 'error';
+        }
+    }
+
+    async function buy(id) {
+        const button = document.getElementById(`buy-${id}`);
+        button.disabled = true;
+        showStatus('pending', 'Processing payment…');
+        try {
+            const response = await fetch('/api/tickets/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ticket: id }),
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const order = await response.json();
+            showStatus('success', `Thank you! Order #${order.orderId} confirmed: ${order.ticket}. See you at RoboCon!`);
+        } catch (error) {
+            showStatus('error', 'Payment failed. Please try again.');
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    loadTickets();
+</script>
+</body>
+</html>

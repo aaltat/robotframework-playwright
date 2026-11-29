@@ -298,6 +298,27 @@ app.post('/api/log/event', (req, res) => {
     res.status(204).send();
 });
 
+const roboconTickets: Record<string, { name: string; date: string; price: number; seatsLeft: number }> = {
+    workshops: { name: 'Workshop Day', date: 'Day 1', price: 450, seatsLeft: 12 },
+    conference: { name: 'Conference Pass', date: 'Days 2–3', price: 690, seatsLeft: 87 },
+    online: { name: 'Online Pass', date: 'Streamed', price: 120, seatsLeft: 240 },
+};
+let roboconOrderNumber = 1000;
+
+app.get('/api/tickets', (req, res) => {
+    res.json({ event: 'RoboCon 2027', tickets: roboconTickets });
+});
+
+app.post('/api/tickets/order', (req, res) => {
+    const ticket = roboconTickets[req.body?.ticket];
+    if (!ticket) {
+        res.status(404).json({ error: 'No such ticket' });
+        return;
+    }
+    roboconOrderNumber += 1;
+    res.json({ orderId: roboconOrderNumber, ticket: ticket.name });
+});
+
 app.use(express.static(path.join(__dirname, '..')));
 app.use(express.static(path.join(__dirname, '..', 'static')));
 

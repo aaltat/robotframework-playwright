@@ -1,0 +1,8 @@
+{
+  "event": "RoboCon 2027",
+  "tickets": {
+    "workshops": { "name": "Workshop Day", "date": "Day 1", "price": 450, "seatsLeft": 0 },
+    "conference": { "name": "Conference Pass", "date": "Days 2–3", "price": 690, "seatsLeft": 0 },
+    "online": { "name": "Online Pass", "date": "Streamed", "price": 120, "seatsLeft": 0 }
+  }
+}
