@@ -31,6 +31,21 @@
             color: var(--red, #c00);
             background: var(--red-soft, #fee);
         }
+        #early-bird { display: none; }
+        body[data-variant="B"] #early-bird {
+            display: block;
+            max-width: 1100px;
+            box-sizing: border-box;
+            margin: 20px 0 0;
+            padding: 14px 22px;
+            border-radius: 8px;
+            background: var(--green, green);
+            color: var(--term-bg, #fff);
+            font: 22px var(--font-display, monospace);
+            letter-spacing: 0.08em;
+        }
+        .old-price { font-size: 20px; text-decoration: line-through; color: var(--faint, #777); margin-left: 8px; }
+        body[data-variant="B"] .ticket button:not(:disabled) { background: var(--green, green); border-color: var(--green, green); }
     </style>
 </head>
 <body>
@@ -38,10 +53,23 @@
 <p class="subtitle">Get your tickets &mdash; Robot Framework community conference, early 2027</p>
 <p class="demo-note">Demo shop for the Browser library live stream. Prices and seats are made up.</p>
 
+<div id="early-bird">EARLY BIRD &minus;20% &middot; THIS WEEK ONLY</div>
 <div id="tickets" data-state="loading">Loading tickets&hellip;</div>
 <div id="order-status" data-state="idle" role="status">&nbsp;</div>
 
 <script>
+    // A/B test of the checkout, only on robocon-tickets.html?ab=checkout
+    const experiment = new URLSearchParams(location.search).get('ab') === 'checkout';
+    let variant = 'A';
+    if (experiment) {
+        variant = localStorage.getItem('ab-checkout');
+        if (variant !== 'A' && variant !== 'B') {
+            variant = Math.random() < 0.5 ? 'A' : 'B';
+            localStorage.setItem('ab-checkout', variant);
+        }
+        document.body.dataset.variant = variant;
+    }
+
     const ticketsBox = document.getElementById('tickets');
     const orderStatus = document.getElementById('order-status');
 
@@ -58,9 +86,11 @@
         card.innerHTML = `
             <h2>${ticket.name}</h2>
             <div class="date">${ticket.date}</div>
-            <div class="price">${ticket.price} &euro;</div>
+            <div class="price">${variant === 'B'
+                ? `${Math.round(ticket.price * 0.8)} &euro;<span class="old-price">${ticket.price} &euro;</span>`
+                : `${ticket.price} &euro;`}</div>
             <div class="seats">${soldOut ? 'SOLD OUT' : `${ticket.seatsLeft} seats left`}</div>
-            <button type="submit" id="buy-${id}" ${soldOut ? 'disabled' : ''}>${soldOut ? 'Sold out' : 'Buy ticket'}</button>`;
+            <button type="submit" id="buy-${id}" ${soldOut ? 'disabled' : ''}>${soldOut ? 'Sold out' : variant === 'B' ? 'Grab your seat' : 'Buy ticket'}</button>`;
         card.querySelector('button').addEventListener('click', () => buy(id));
         return card;
     }
