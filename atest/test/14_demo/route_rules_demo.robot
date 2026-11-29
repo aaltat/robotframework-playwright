@@ -19,9 +19,9 @@ Buy A Ticket
     Demo Pause    Next: Abort Requests makes every payment request fail.
 
 Buy A Ticket When The Payment Service Is Down
+    [Teardown]    Remove All Route Rules
     Go To    ${TICKETS_URL}
-    ${rule} =    Abort Requests    **/api/tickets/order
-    VAR    ${PAYMENT_OUTAGE} =    ${rule}    scope=SUITE
+    Abort Requests    **/api/tickets/order
     Click    id=buy-conference
     Get Text    id=order-status    ==    Payment failed. Please try again.
     Demo Pause    The browser never reached the server: Abort Requests failed the request.
