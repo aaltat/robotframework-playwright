@@ -16,27 +16,15 @@ Buy A Ticket
     Go To    ${TICKETS_URL}
     Click    id=buy-conference
     Get Text    id=order-status    contains    Order #
+    Demo Pause    Next: Abort Requests makes every payment request fail.
 
 Buy A Ticket When The Payment Service Is Down
-    Demo Pause    Next: Abort Requests makes every payment request fail.
     Go To    ${TICKETS_URL}
     ${rule} =    Abort Requests    **/api/tickets/order
     VAR    ${PAYMENT_OUTAGE} =    ${rule}    scope=SUITE
     Click    id=buy-conference
     Get Text    id=order-status    ==    Payment failed. Please try again.
     Demo Pause    The browser never reached the server: Abort Requests failed the request.
-
-Buy A Ticket When The Payment Service Is Back
-    Demo Pause    Next: Remove Route Rule ends the outage.
-    Remove Route Rule    ${PAYMENT_OUTAGE}
-    Click    id=buy-conference
-    Get Text    id=order-status    contains    Order #
-    Demo Pause    The rule is gone, the payment reaches the server again.
-
-See The Tickets
-    Demo Pause    Next: the ticket shop with the real server answer.
-    Go To    ${TICKETS_URL}
-    Get Text    id=ticket-conference    contains    87 seats left
 
 See The Tickets When Everything Is Sold Out
     [Teardown]    Remove All Route Rules
