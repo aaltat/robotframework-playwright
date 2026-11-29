@@ -12,21 +12,23 @@ ${DEMO_HEADLESS} =      ${False}
 
 *** Test Cases ***
 Record Everything
-    Record Ticket Purchase    path=${OUTPUT_DIR}/har/full.har
+    ${bytes} =    Record Ticket Purchase    path=${OUTPUT_DIR}/har/full.har
+    Log    Har size ${{ round($bytes / 1024, 1) }} KB
 
 Record Minimal
-    Record Ticket Purchase    path=${OUTPUT_DIR}/har/minimal.har    mode=minimal
+    ${bytes} =    Record Ticket Purchase    path=${OUTPUT_DIR}/har/minimal.har    mode=minimal
+    Log    Har size ${{ round($bytes / 1024, 1) }} KB
 
 Record Only The Ticket API
     ${small} =    Record Ticket Purchase    path=${OUTPUT_DIR}/har/ticket-api.har
     ...    mode=minimal    urlFilter=**/api/tickets**
     ${full} =    Get File Size    ${OUTPUT_DIR}/har/full.har
     Should Be True    ${small} < ${full}
+    Log    Har size ${{ round($small / 1024, 1) }} KB
 
 *** Keywords ***
 Open Browser For Recording
     New Browser    ${BROWSER}    headless=${DEMO_HEADLESS}
-    Set Presenter Mode    True
 
 Record Ticket Purchase
     [Arguments]    &{har}
