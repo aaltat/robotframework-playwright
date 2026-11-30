@@ -12,7 +12,7 @@ ${DEMO_HEADLESS} =      ${False}
 
 *** Test Cases ***
 Variant Is Random
-    FOR    ${visitor}    IN RANGE    1    5
+    FOR    ${visitor}    IN RANGE    1    8
         New Context    viewport={'width': 1280, 'height': 720}
         New Page    ${CHECKOUT_URL}
         ${variant} =    Get Attribute    body    data-variant
