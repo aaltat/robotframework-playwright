@@ -319,6 +319,51 @@ app.post('/api/tickets/order', (req, res) => {
     res.json({ orderId: roboconOrderNumber, ticket: ticket.name });
 });
 
+const roboconSessions = new Map<string, string>();
+
+function roboconSessionUser(req: express.Request): string | undefined {
+    const match = /(?:^|;\s*)session_id=([^;]+)/.exec(req.get('cookie') ?? '');
+    return match ? roboconSessions.get(match[1]) : undefined;
+}
+
+app.post('/robocon/login', express.urlencoded({ extended: false }), (req, res) => {
+    const username = String(req.body?.username ?? '').trim() || 'guest';
+    const sessionId = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    roboconSessions.set(sessionId, username);
+    res.cookie('session_id', sessionId, { httpOnly: true, path: '/', sameSite: 'lax' });
+    res.redirect(303, '/robocon/my-tickets');
+});
+
+app.get('/robocon/my-tickets', (req, res) => {
+    const username = roboconSessionUser(req);
+    if (!username) {
+        res.redirect(302, '/robocon-login.html');
+        return;
+    }
+    const safeName = username.replace(/[^\w .-]/g, '');
+    res.type('html').send(`<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>My RoboCon tickets</title>
+    <style>
+        h1::before { content: 'Live demo' !important; }
+        .my-ticket { max-width: 520px; border: 1px solid var(--line-strong, #aaa); border-radius: 8px; padding: 18px 22px; background: var(--panel, #fff); }
+        .my-ticket h2 { margin: 0 0 6px; }
+    </style>
+</head>
+<body>
+<h1 id="welcome">Welcome, ${safeName}</h1>
+<p>Your RoboCon 2027 tickets</p>
+<section class="my-ticket" id="my-ticket">
+    <h2>Conference Pass</h2>
+    <div>Order #1001 &middot; Days 2&ndash;3</div>
+</section>
+<script src="/robocon-cookies.js"></script>
+</body>
+</html>`);
+});
+
 app.use(express.static(path.join(__dirname, '..')));
 app.use(express.static(path.join(__dirname, '..', 'static')));
 

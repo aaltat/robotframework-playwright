@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>RoboCon 2027 Login</title>
+    <style>
+        h1::before { content: 'Live demo' !important; }
+        form { max-width: 420px; display: grid; gap: 12px; }
+        input { padding: 8px 10px; font-size: 16px; }
+        form button { padding: 10px; font-size: 15px; }
+    </style>
+</head>
+<body>
+<h1>RoboCon 2027</h1>
+<p>Log in to see your tickets.</p>
+<form id="login-form" method="post" action="/robocon/login">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username">
+    <button type="submit" id="login">Log in</button>
+</form>
+<script src="/robocon-cookies.js"></script>
+</body>
+</html>
